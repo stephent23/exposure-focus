@@ -9,10 +9,10 @@ status: draft
 published: 2026-12-09
 evidence_as_of: 2026-12-09
 review_until: 2026-12-23
-leadership_quote: "Risk: a flaw in Microsoft IIS with classic ASP.NET could let an outsider take over a web server with one request, no login. Attacks: none reported; the researchers withheld the details. Action: install the December .NET Framework update on internet-facing IIS sooner than your normal cycle."
-tier_reason: "Critical and needs no login, but no exploit, attacks or technical write-up are public, so it is Prioritised, not Urgent or Emergency."
+leadership_quote: "Risk: a flaw in Microsoft IIS with classic ASP.NET lets an outsider take over a web server with one request, no login. Attacks: full exploit details are public; attacks are reported but unconfirmed. Action: put a WAF rule in front of internet-facing IIS now, then install the December .NET Framework update."
+tier_reason: "No login, default setup, and the researchers published a working one-request exploit on 9 Dec, so attacks are expected: Emergency."
 would_change:
-  - "Moves up if attacks, a public exploit or the researchers' technical write-up appear"
+  - "The internal placement moves up if attackers are seen using it from inside networks"
 affected:
   - product: ".NET Framework 4.8.1 and 3.5 (Win 10, 11, Server 2022, 2025)"
     vulnerable: "Before 4.8.9366.0 and 2.0.50727.9192"
@@ -30,16 +30,16 @@ applies_check:
     how_to_check: "List internet-facing Windows web servers, including Outlook on the web, RD Web Access and line-of-business sites."
 placements:
   - name: IIS with classic ASP.NET reachable from the internet
-    facts: { reachable: true, no_login: true, impact: critical }
+    facts: { reachable: true, no_login: true, impact: critical, exploitation_imminent: true }
     why:
       - One web request, no login; default IIS with ASP.NET is affected (researchers).
-      - No attacks or public exploit; technical details withheld.
-    tier: 3
-    action: Install the December .NET Framework update and restart sooner than your normal cycle; turn on a WAF rule until then.
+      - Full exploit steps published 9 Dec; attacks reported, unconfirmed.
+    tier: 1
+    action: Turn on a WAF rule now, then install the December .NET Framework update and restart.
   - name: IIS reachable only from internal networks
     facts: { reachable: false, no_login: true, impact: critical }
     why:
-      - Not reachable from the internet, and not exploited.
+      - Not reachable from the internet; no attacks from inside networks reported.
     tier: 4
     action: Patch in your normal cycle.
 mitigations:
@@ -59,18 +59,18 @@ evidence:
     as_of: 2026-12-09
     source_url: https://cveawg.mitre.org/api/cve/CVE-2026-142748
     confidence: vendor-stated
-  - label: Researcher demonstration
-    text: "Searchlight Cyber (8 Dec) reports pre-auth code execution with one request on a fresh Windows install with IIS and ASP.NET and the default site, needing no specific app or non-default setting. It shows a preview video; the write-up is withheld, so this does not raise the tier."
+  - label: Exploitation outlook
+    text: "Searchlight Cyber's full write-up (9 Dec) publishes a complete one-request exploit: path traversal, path and query confusion, then code injection through the VB compiler. The steps look enough to reproduce it (inference)."
     as_of: 2026-12-09
-    source_url: https://www.slcyber.io/research/nemesiis
+    source_url: https://www.slcyber.io/research/nemesiis-writeup
     confidence: reported
   - label: Exploit evidence
-    text: "watchTowr reports no exploitation in the wild as of 9 Dec; eSentire says no public exploit code. Not in CISA KEV."
+    text: "A Searchlight researcher posted that public PoCs and attacks have been seen (via HuggingNews 9 Dec; the post was not opened). watchTowr reported no attacks as of 9 Dec. Not in CISA KEV."
     as_of: 2026-12-09
-    source_url: https://watchtowr.com/intelligence/nemesiis-microsoft-iis-remote-code-execution-cve-2026-142748/
+    source_url: https://huggingnews.com/cybersecurity/nemesiis-exploit-code-goes-public-as-active-attacks-target-microsoft-ser-708a1e83
     confidence: reported
   - label: Affected setups
-    text: "watchTowr says legacy path handling is believed to be required. Code runs as the IIS worker process; Previdian reportedly saw the video show Outlook on the web running code as SYSTEM."
+    text: "Searchlight: a default web.config uses legacy path handling, needed for the exploit; most apps target below 4.6.2; any .aspx page in VB or with no language set works. Code runs as the IIS worker process; OWA as SYSTEM is reported."
     as_of: 2026-12-09
     source_url: https://www.cyberkendra.com/2026/12/cve-2026-142748-nemesiis-iis-aspnet-rce.html
     confidence: reported
@@ -83,6 +83,7 @@ timeline:
   - { event: "Searchlight Cyber reports the flaw to Microsoft", date: 2026-12-02, source_url: "https://www.slcyber.io/research/nemesiis", confidence: reported }
   - { event: "Microsoft publishes the CVE and fixed .NET Framework updates", date: 2026-12-08, source_url: "https://cveawg.mitre.org/api/cve/CVE-2026-142748", confidence: vendor-stated }
   - { event: "Searchlight Cyber discloses NemesIIS", date: 2026-12-08, source_url: "https://www.slcyber.io/research/nemesiis", confidence: reported }
+  - { event: "Searchlight Cyber publishes its full write-up with exploit steps", date: 2026-12-09, source_url: "https://www.slcyber.io/research/nemesiis-writeup", confidence: reported }
   - { event: "Akamai publishes a WAF rule", date: 2026-12-08, source_url: "https://www.akamai.com/blog/security-research/cve-2026-142748-unauthenticated-rce-nemesiis", confidence: vendor-stated }
 were_you_hit:
   assume_compromise_when: "An internet-facing IIS server that was unpatched shows unexplained processes started by w3wp.exe or new files in web folders."
@@ -94,6 +95,8 @@ were_you_hit:
 sources:
   - { title: "CVE-2026-142748 record (CVE Services API)", url: "https://cveawg.mitre.org/api/cve/CVE-2026-142748", accessed: 2026-12-09 }
   - { title: "Searchlight Cyber: NemesIIS, pre-authentication RCE in Microsoft IIS and ASP.NET Framework", url: "https://www.slcyber.io/research/nemesiis", accessed: 2026-12-09 }
+  - { title: "Searchlight Cyber: NemesIIS full technical write-up", url: "https://www.slcyber.io/research/nemesiis-writeup", accessed: 2026-12-09 }
+  - { title: "HuggingNews: NemesIIS exploit code goes public as active attacks target Microsoft servers", url: "https://huggingnews.com/cybersecurity/nemesiis-exploit-code-goes-public-as-active-attacks-target-microsoft-ser-708a1e83", accessed: 2026-12-09 }
   - { title: "Akamai: Defending against unauthenticated RCE (NemesIIS) in Microsoft IIS and ASP.NET", url: "https://www.akamai.com/blog/security-research/cve-2026-142748-unauthenticated-rce-nemesiis", accessed: 2026-12-09 }
   - { title: "watchTowr: NemesIIS (CVE-2026-142748), RCE in Microsoft IIS", url: "https://watchtowr.com/intelligence/nemesiis-microsoft-iis-remote-code-execution-cve-2026-142748/", accessed: 2026-12-09 }
   - { title: "Aikido: NemesIIS affected versions and how to fix it", url: "https://www.aikido.dev/blog/nemesiis", accessed: 2026-12-09 }
@@ -102,4 +105,4 @@ sources:
   - { title: "The Hacker News: Microsoft patches record 1,329 security flaws", url: "https://thehackernews.com/2026/12/microsoft-patches-record-1329-security.html", accessed: 2026-12-09 }
 ---
 
-Microsoft's own advisory page did not load, so the affected builds come from Microsoft's CVE record and the update numbers from Aikido's table. The call is calm because nothing usable is public yet. Aikido reports Searchlight withheld details because the bug is easy to exploit, and eSentire warns attackers may work it out by comparing patched and unpatched files, so watch for a public exploit.
+Microsoft's own advisory page did not load, so the affected builds come from Microsoft's CVE record and the update numbers from Aikido's table. Emergency rests on the published one-request exploit; reported attacks are not yet confirmed by a second source or CISA. Akamai's rule is the only WAF rule confirmed; check that it blocks rather than logs.
