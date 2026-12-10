@@ -59,6 +59,11 @@ evidence:
     as_of: 2026-12-09
     source_url: https://cveawg.mitre.org/api/cve/CVE-2026-142748
     confidence: vendor-stated
+  - label: Public exploit code
+    text: "Searchlight Cyber's full write-up (9 Dec) publishes a complete one-request exploit: path traversal, path and query confusion, then code injection through the VB compiler. The Hacker News reports a working exploit was released with it."
+    as_of: 2026-12-10
+    source_url: https://www.slcyber.io/research/nemesiis-writeup
+    confidence: reported
   - label: Exploit evidence
     text: "Field Effect (9 Dec): its MDR saw command execution through IIS worker processes at more than a dozen unrelated organisations in under three hours, starting the day after disclosure; near-identical tests, one server probed for writable web folders; no web shells seen yet."
     as_of: 2026-12-10
@@ -73,11 +78,6 @@ evidence:
     text: "Reuters via Communications Today (10 Dec): the UK NCSC says it is aware of active exploitation; Huntress reports attacks on about 400 IIS servers at 200 organisations. Rapid7 confirms exploitation, with machine keys taken and Cobalt Strike in some cases (ACSM 10 Dec). NCSC and Rapid7 pages not opened."
     as_of: 2026-12-10
     source_url: https://www.communicationstoday.co.in/uk-warns-of-active-exploitation-of-critical-microsoft-software-flaw/
-    confidence: reported
-  - label: Public exploit code
-    text: "Searchlight Cyber's full write-up (9 Dec) publishes a complete one-request exploit: path traversal, path and query confusion, then code injection through the VB compiler. The Hacker News reports a working exploit was released with it."
-    as_of: 2026-12-10
-    source_url: https://www.slcyber.io/research/nemesiis-writeup
     confidence: reported
   - label: Affected setups
     text: "Searchlight: a default web.config uses legacy path handling, needed for the exploit; most apps target below 4.6.2; any .aspx page in VB or with no language set works. Code runs as the IIS worker process; OWA as SYSTEM is reported."
