@@ -7,10 +7,10 @@ summary: "A flaw in Microsoft's .NET Framework lets an outsider run code on an I
 attack: rce
 status: draft
 published: 2026-12-09
-evidence_as_of: 2026-12-09
-review_until: 2026-12-23
-leadership_quote: "Risk: a flaw in Microsoft IIS with classic ASP.NET lets an outsider take over a web server with one request, no login. Attacks: full exploit details are public; attacks are reported but unconfirmed. Action: put a WAF rule in front of internet-facing IIS now, then install the December .NET Framework update."
-tier_reason: "No login, default setup, and the researchers published a working one-request exploit on 9 Dec, so attacks are expected: Emergency."
+evidence_as_of: 2026-12-10
+review_until: 2026-12-24
+leadership_quote: "Risk: a flaw in Microsoft IIS with classic ASP.NET lets an outsider take over a web server with one request, no login. Attacks: mass exploitation reported since 9 Dec; in CISA KEV. Action: put a WAF rule in front of internet-facing IIS now, install the December .NET Framework update, then check for compromise."
+tier_reason: "No login, default setup, a public one-request exploit, and attacks reported on hundreds of servers since 9 Dec: Emergency."
 would_change:
   - "The internal placement moves up if attackers are seen using it from inside networks"
 affected:
@@ -30,12 +30,12 @@ applies_check:
     how_to_check: "List internet-facing Windows web servers, including Outlook on the web, RD Web Access and line-of-business sites."
 placements:
   - name: IIS with classic ASP.NET reachable from the internet
-    facts: { reachable: true, no_login: true, impact: critical, exploitation_imminent: true }
+    facts: { reachable: true, no_login: true, impact: critical, exploited: true, public_exploit: true }
     why:
       - One web request, no login; default IIS with ASP.NET is affected (researchers).
-      - Full exploit steps published 9 Dec; attacks reported, unconfirmed.
+      - Exploited since 9 Dec (reported); in CISA KEV.
     tier: 1
-    action: Turn on a WAF rule now, then install the December .NET Framework update and restart.
+    action: Turn on a WAF rule now, install the December .NET Framework update and restart, then hunt for compromise.
   - name: IIS reachable only from internal networks
     facts: { reachable: false, no_login: true, impact: critical }
     why:
@@ -59,15 +59,25 @@ evidence:
     as_of: 2026-12-09
     source_url: https://cveawg.mitre.org/api/cve/CVE-2026-142748
     confidence: vendor-stated
-  - label: Exploitation outlook
-    text: "Searchlight Cyber's full write-up (9 Dec) publishes a complete one-request exploit: path traversal, path and query confusion, then code injection through the VB compiler. The steps look enough to reproduce it (inference)."
-    as_of: 2026-12-09
+  - label: Public exploit code
+    text: "Searchlight Cyber's full write-up (9 Dec) publishes a complete one-request exploit: path traversal, path and query confusion, then code injection through the VB compiler. The Hacker News reports a working exploit was released with it."
+    as_of: 2026-12-10
     source_url: https://www.slcyber.io/research/nemesiis-writeup
     confidence: reported
   - label: Exploit evidence
-    text: "A Searchlight researcher posted that public PoCs and attacks have been seen (via HuggingNews 9 Dec; the post was not opened). watchTowr reported no attacks as of 9 Dec. Not in CISA KEV."
-    as_of: 2026-12-09
-    source_url: https://huggingnews.com/cybersecurity/nemesiis-exploit-code-goes-public-as-active-attacks-target-microsoft-ser-708a1e83
+    text: "Field Effect (9 Dec): its MDR saw command execution through IIS worker processes at more than a dozen unrelated organisations in under three hours, starting the day after disclosure; near-identical tests, one server probed for writable web folders; no web shells seen yet."
+    as_of: 2026-12-10
+    source_url: https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748
+    confidence: reported
+  - label: CISA KEV
+    text: "Added to CISA KEV on 9 Dec 2026, due 12 Dec (SQ Magazine KEV tracker; the CISA catalogue itself was not opened)."
+    as_of: 2026-12-10
+    source_url: https://sqmagazine.co.uk/kev-tracker/
+    confidence: reported
+  - label: Observed attacker activity
+    text: "Reuters via Communications Today (10 Dec): the UK NCSC says it is aware of active exploitation; Huntress reports attacks on about 400 IIS servers at 200 organisations. Rapid7 confirms exploitation, with machine keys taken and Cobalt Strike in some cases (ACSM 10 Dec). NCSC and Rapid7 pages not opened."
+    as_of: 2026-12-10
+    source_url: https://www.communicationstoday.co.in/uk-warns-of-active-exploitation-of-critical-microsoft-software-flaw/
     confidence: reported
   - label: Affected setups
     text: "Searchlight: a default web.config uses legacy path handling, needed for the exploit; most apps target below 4.6.2; any .aspx page in VB or with no language set works. Code runs as the IIS worker process; OWA as SYSTEM is reported."
@@ -85,6 +95,12 @@ timeline:
   - { event: "Searchlight Cyber discloses NemesIIS", date: 2026-12-08, source_url: "https://www.slcyber.io/research/nemesiis", confidence: reported }
   - { event: "Searchlight Cyber publishes its full write-up with exploit steps", date: 2026-12-09, source_url: "https://www.slcyber.io/research/nemesiis-writeup", confidence: reported }
   - { event: "Akamai publishes a WAF rule", date: 2026-12-08, source_url: "https://www.akamai.com/blog/security-research/cve-2026-142748-unauthenticated-rce-nemesiis", confidence: vendor-stated }
+  - { event: "First attacks reported (Field Effect)", date: 2026-12-09, source_url: "https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748", confidence: reported }
+  - { event: "Added to CISA KEV", date: 2026-12-09, source_url: "https://sqmagazine.co.uk/kev-tracker/", confidence: reported }
+changes:
+  - date: 2026-12-10
+    reason: "Exploitation now reported by Field Effect, Huntress, Rapid7 and the UK NCSC, and the flaw is in CISA KEV; tiers unchanged."
+    source_url: https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748
 were_you_hit:
   assume_compromise_when: "An internet-facing IIS server that was unpatched shows unexplained processes started by w3wp.exe or new files in web folders."
   check:
@@ -103,6 +119,11 @@ sources:
   - { title: "eSentire: NemesIIS critical .NET Framework vulnerability", url: "https://www.esentire.com/security-advisories/nemesiis-critical-net-framework-vulnerability-cve-2026-142748", accessed: 2026-12-09 }
   - { title: "Cyber Kendra: NemesIIS pre-auth RCE in IIS and ASP.NET", url: "https://www.cyberkendra.com/2026/12/cve-2026-142748-nemesiis-iis-aspnet-rce.html", accessed: 2026-12-09 }
   - { title: "The Hacker News: Microsoft patches record 1,329 security flaws", url: "https://thehackernews.com/2026/12/microsoft-patches-record-1329-security.html", accessed: 2026-12-09 }
+  - { title: "Field Effect: Mass exploitation of NemesIIS against IIS servers", url: "https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748", accessed: 2026-12-10 }
+  - { title: "Communications Today (Reuters): UK warns of active exploitation of critical Microsoft software flaw", url: "https://www.communicationstoday.co.in/uk-warns-of-active-exploitation-of-critical-microsoft-software-flaw/", accessed: 2026-12-10 }
+  - { title: "Australian Cyber Security Magazine: Rapid7 confirms active exploitation of critical Microsoft .NET vulnerability", url: "https://australiancybersecuritymagazine.com.au/rapid7-confirms-active-exploitation-of-critical-microsoft-net-vulnerability/", accessed: 2026-12-10 }
+  - { title: "SQ Magazine: CISA KEV tracker", url: "https://sqmagazine.co.uk/kev-tracker/", accessed: 2026-12-10 }
+  - { title: "The Hacker News: Critical Microsoft ASP.NET flaw enables unauthenticated RCE via one HTTP request", url: "https://thehackernews.com/2026/12/critical-microsoft-aspnet-flaw-enables.html", accessed: 2026-12-10 }
 ---
 
-Microsoft's own advisory page did not load, so the affected builds come from Microsoft's CVE record and the update numbers from Aikido's table. Emergency rests on the published one-request exploit; reported attacks are not yet confirmed by a second source or CISA. Akamai's rule is the only WAF rule confirmed; check that it blocks rather than logs.
+Microsoft's own advisory page did not load, so the affected builds come from Microsoft's CVE record and the update numbers from Aikido's table. Attackers are reported taking ASP.NET machine keys, so patching alone may not remove access: rotate keys on any server that was exposed and unpatched. Microsoft also publishes Azure WAF custom rules (reported); Akamai's rule is the only one opened here.
