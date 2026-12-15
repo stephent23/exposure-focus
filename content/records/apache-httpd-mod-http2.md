@@ -3,17 +3,17 @@ slug: apache-httpd-mod-http2
 name: Apache HTTP Server mod_http2 remote code execution
 aliases: ["mod_http2 assign_headers race"]
 cves: [CVE-2026-119618]
-summary: "A flaw in Apache HTTP Server's HTTP/2 module lets an outsider with no login corrupt memory, and possibly run commands, where HTTP/2 is on. Public code only crashes workers; no attacks are reported."
+summary: "A flaw in Apache HTTP Server's HTTP/2 module lets an outsider with no login corrupt memory, and possibly run commands, where HTTP/2 is on. Attacks are reported; public code only crashes workers."
 attack: rce
 status: published
 published: 2026-11-13
-evidence_as_of: 2026-11-25
-review_until: 2026-12-09
+evidence_as_of: 2026-12-15
+review_until: 2026-12-29
 
-leadership_quote: "A flaw in the Apache web server can let an outsider crash a server without logging in, and possibly take it over. It only matters where HTTP/2 is on, and no attacks are reported. Schedule the update for internet-facing servers ahead of normal patching; switch HTTP/2 off where no update exists yet."
-tier_reason: "Rated critical by Apache and Red Hat, but the only public code crashes worker processes and no attacks are reported, so the crash is the outcome rated."
+leadership_quote: "Risk: an outsider can crash an Apache web server without logging in, and possibly take it over, where HTTP/2 is on. Attacks: reported by Singapore's CSA, outcome not stated. Action: update internet-facing servers sooner than the normal cycle."
+tier_reason: "Attacks are reported, but the only public code crashes worker processes and no code execution is published, so the crash is the outcome rated: Urgent, not Emergency."
 would_change:
-  - Moves up if the crash is exploited, or if code execution is published or exploited
+  - Moves up if code execution is published or seen in attacks
 affected:
   - product: Apache HTTP Server 2.4
     vulnerable: 2.4.55 to 2.4.70
@@ -33,16 +33,16 @@ applies_check:
 
 placements:
   - name: Internet-facing Apache 2.4.55 to 2.4.70 with HTTP/2 enabled
-    facts: { reachable: true, no_login: true, public_exploit: true, exploit_achieves: significant, impact: critical }
+    facts: { reachable: true, no_login: true, exploited: true, public_exploit: true, exploit_achieves: significant, impact: critical }
     why:
       - No login needed; code execution would mean control of the server.
+      - Attacks reported by Singapore's CSA, outcome not stated.
       - Public proof-of-concept code only crashes worker processes, which Apache restarts.
       - Red Hat's claim of a reliable exploit names no published research, so it does not count.
-      - No attacks reported.
-    tier: 3
-    action: "Schedule the update to 2.4.71 or your distribution's fixed package ahead of normal patching. Where no fix exists yet, switch HTTP/2 off."
+    tier: 2
+    action: "Update to 2.4.71 or your distribution's fixed package sooner than your normal cycle. Where no fix exists yet, switch HTTP/2 off."
   - name: Apache with HTTP/2 reachable only from internal networks
-    facts: { reachable: false, no_login: true, public_exploit: true, exploit_achieves: significant, impact: critical }
+    facts: { reachable: false, no_login: true, exploited: true, public_exploit: true, exploit_achieves: significant, impact: critical }
     why:
       - An outsider cannot reach the server directly.
     tier: 4
@@ -83,12 +83,17 @@ evidence:
     source_url: https://github.com/googlesky/CVE-2026-119618
     confidence: reported
   - label: Exploit evidence
+    text: "Singapore's Cyber Security Agency alert AL-2026-164 (17 Nov) says the flaw 'is reportedly being actively exploited, and a proof-of-concept exploit is publicly available'. It names no source and gives no dates or outcome. No other source opened confirms attacks; CISA KEV status was not checked (catalogue not opened)."
+    as_of: 2026-12-15
+    source_url: https://www.csa.gov.sg/alerts-and-advisories/alerts/al-2026-164/
+    confidence: reported
+  - label: Exploit evidence
     text: "Red Hat's CVE page states 'public research has demonstrated a reliable exploit against a default-configured server with the mod_http2 module enabled'. It does not name or link the research. Wiz said on 2026-11-11 that no exploit was available and there were no reports of exploitation in the wild. No code-execution exploit was found in this check."
     as_of: 2026-11-13
     source_url: https://access.redhat.com/security/cve/CVE-2026-119618
     confidence: vendor-stated
   - label: Observed attacker activity
-    text: "Red Hat's bulletin reports no exploitation in the wild, and no other source reviewed reports attacks or scanning. Tenable's page does not mention exploitation or a CISA KEV listing; the CISA catalogue itself could not be opened in this check. Tenable shows an EPSS score of 0.00398 with no date."
+    text: "As of 13 Nov, Red Hat's bulletin reported no exploitation in the wild, and no other source reviewed reported attacks or scanning. Tenable's page does not mention exploitation or a CISA KEV listing; the CISA catalogue itself could not be opened in this check. Tenable shows an EPSS score of 0.00398 with no date."
     as_of: 2026-11-13
     source_url: https://www.tenable.com/cve/CVE-2026-119618
     confidence: reported
@@ -110,9 +115,23 @@ timeline:
   - { event: "Apache announces the CVE on oss-security", date: 2026-11-11, time: "12:19", source_url: "https://www.openwall.com/lists/oss-security/2026/11/11/13", confidence: vendor-stated }
   - { event: "Ubuntu publishes fixes (USN-9090-1)", date: 2026-11-12, source_url: "https://ubuntu.com/security/CVE-2026-119618", confidence: vendor-stated }
   - { event: "Red Hat publishes bulletin RHSB-2026-017", date: 2026-11-12, time: "18:03", source_url: "https://access.redhat.com/security/vulnerabilities/RHSB-2026-017", confidence: vendor-stated }
+  - { event: "Singapore CSA reports the flaw is being exploited (AL-2026-164)", date: 2026-11-17, source_url: "https://www.csa.gov.sg/alerts-and-advisories/alerts/al-2026-164/", confidence: reported }
+changes:
+  - date: 2026-12-15
+    placement: Internet-facing Apache 2.4.55 to 2.4.70 with HTTP/2 enabled
+    from_tier: 3
+    to_tier: 2
+    reason: "Singapore's CSA reports the flaw is being exploited; the public code still only crashes workers, so the crash is rated as exploited."
+    source_url: https://www.csa.gov.sg/alerts-and-advisories/alerts/al-2026-164/
 
 
 sources:
+  - title: "CSA Singapore AL-2026-164: active exploitation of a vulnerability in Apache HTTP Server's mod_http2"
+    url: https://www.csa.gov.sg/alerts-and-advisories/alerts/al-2026-164/
+    accessed: 2026-12-15
+  - title: "SecurityOnline: CVE-2026-119618 Apache RCE exploited"
+    url: https://securityonline.info/cve-2026-119618-apache-rce-exploited/
+    accessed: 2026-12-15
   - title: "F5 Labs: CVE-2026-119618"
     url: https://www.f5.com/labs/articles/cve-2026-119618
     accessed: 2026-11-25
@@ -154,4 +173,4 @@ sources:
     accessed: 2026-11-13
 ---
 
-The public proof of concept only crashes Apache workers, and Red Hat's claim of a reliable exploit names no published research, so the crash is what is rated. Distributions fix it with backports below 2.4.71 (Ubuntu's fixed package is `2.4.58-1ubuntu8.19`, for example), so check the package, not only the version number. No WAF or CDN rule for this flaw was found.
+Singapore's CSA reports attacks without saying what they achieve; the public proof of concept only crashes Apache workers, and Red Hat's claim of a reliable exploit names no published research, so the crash is what is rated. Distributions fix it with backports below 2.4.71 (Ubuntu's fixed package is `2.4.58-1ubuntu8.19`, for example), so check the package, not only the version number. No WAF or CDN rule for this flaw was found.
