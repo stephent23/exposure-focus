@@ -11,7 +11,7 @@ published: 2026-11-25
 evidence_as_of: 2026-12-16
 review_until: 2026-12-30
 leadership_quote: "Risk: a vCenter flaw gives an outsider control of vCenter sign-in, and two ESX flaws allow host takeover. Attacks: the vCenter flaw is in CISA KEV and one attack is reported. Action: take vCenter off the internet and user networks, then update vCenter and every ESX host."
-tier_reason: "No login and control of vCenter, now exploited: Emergency where vCenter is reachable. The ESX flaws have no reported attacks, so exposed ESX stays Prioritised."
+tier_reason: "On a management network it is Prioritised: vCenter is exploited and a high-value target. vCenter reachable from the internet or user networks is an architectural flaw and is Emergency."
 would_change:
   - "Exposed ESX moves up if attacks or a working public exploit for the ESX flaws are reported"
 affected:
@@ -32,6 +32,12 @@ applies_check:
   - question: Can anything outside the management network reach vCenter or ESX?
     how_to_check: "Check firewall rules for vCenter (`443`, `5480`) and ESX management interfaces, including access from user networks, VPN users and remote-access tools."
 placements:
+  - name: vCenter and ESX on a restricted management network only
+    facts: { reachable: false, high_value_target: true, exploited: true, no_login: true, impact: critical }
+    why:
+      - vCenter is exploited and a high-value target, so it is rated as if reachable, capped at Prioritised.
+    tier: 3
+    action: Update vCenter and ESX sooner than your normal cycle.
   - name: vCenter reachable from the internet or user networks
     facts: { reachable: true, no_login: true, exploited: true, impact: critical }
     why:
@@ -45,12 +51,6 @@ placements:
       - Host takeover over the network; no attacks or public exploit reported.
     tier: 3
     action: "Exposure is an architectural flaw: restrict ESX to a management network, then patch sooner than your normal cycle."
-  - name: vCenter and ESX on a restricted management network only
-    facts: { reachable: false, high_value_target: true, exploited: true, no_login: true, impact: critical }
-    why:
-      - vCenter is exploited and a high-value target, so it is rated as if reachable, capped at Prioritised.
-    tier: 3
-    action: Update vCenter and ESX sooner than your normal cycle.
 mitigations:
   - title: Update vCenter and every ESX host to fixed builds
     limitation: "vCenter 7.0 needs Broadcom Support; does not undo access gained before"
