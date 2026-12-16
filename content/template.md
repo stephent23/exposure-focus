@@ -37,6 +37,8 @@ applies_check:
     how_to_check: "[steps to add]"
 
 # Placements: the FIRST one is the headline, so put the most common case first.
+# For a management plane (vCenter/ESX, firewall or device managers, backup or IT-management consoles, cluster ports),
+# the headline is the restricted management-network case; the exposed case comes second and its action fixes the exposure first.
 # Caps: name 70 characters, action 140 characters.
 # You set the facts and the tier. The build fails if the tier disagrees with the rubric,
 # unless the placement has a public override_reason.
