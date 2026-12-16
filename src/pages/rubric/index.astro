@@ -62,6 +62,9 @@ const rows = IMPACT_LEVELS.map((impact) => ({ impact, ...descriptions[impact], c
       <li class="gate t3">The exception, when one of these is true: attackers are reported using the flaw inside networks; the flaw is exploited and the system is a high-value target (identity, virtualisation, backup, or IT management and remote access); or it is a step in a known exploit chain. It is then rated as if it were reachable, but never above Tier 3, Prioritised.</li>
     </ul>
     <p class="note">If it is unclear whether something is exposed, it is treated as exposed.</p>
+    <p class="note">
+      Management planes (virtualisation managers, firewall and device managers, backup and IT-management consoles, cluster ports) should never be reachable from the internet or user networks. For these, the headline tier assumes the expected setup, a restricted management network. The exposed case is still rated on the page, and its first action is to fix the exposure.
+    </p>
   </section>
 
   <section class="sec" aria-labelledby="table-heading">
